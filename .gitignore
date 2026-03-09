@@ -1,0 +1,9 @@
+venvs/
+repos/
+outputs/
+models/
+__pycache__/
+*.pyc
+*.pyo
+.setup_complete
+*.tmp.png

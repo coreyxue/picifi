@@ -1,0 +1,87 @@
+paths:
+  repos_dir: "F:/picfi/repos"
+  venvs_dir: "F:/picfi/venvs"
+  outputs_dir: "F:/picfi/outputs"
+  a1111_dir: "F:/picfi/repos/stable-diffusion-webui"
+  wan22_dir: "F:/picfi/repos/Wan2.2"
+repos:
+  a1111_url: "https://github.com/AUTOMATIC1111/stable-diffusion-webui.git"
+  wan22_url: "https://github.com/Wan-Video/Wan2.2.git"
+services:
+  a1111_port: 7860
+  main_port: 8000
+  a1111_startup_timeout: 180
+  wan22_inference_timeout: 600
+a1111:
+  launch_args: ["--api", "--nowebui", "--port=7860", "--skip-install", "--medvram"]
+
+# video_backend: "diffusers" → 原生推理，不依赖 ComfyUI（推荐）
+# video_backend: "comfyui"   → ComfyUI API（需 ComfyUI 服务运行）
+video_backend: "diffusers"
+
+comfyui:
+  dir: "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI"
+  port: 8188
+  startup_timeout: 120
+
+  # ── I2V 模型（diffusion_models/）──────────────────────────────────────
+  model_high: "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors"
+  model_low:  "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"
+
+  # ── lightx2v 4-step LoRA（loras/）────────────────────────────────────
+  lora_high: "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors"
+  lora_low:  "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors"
+  lora_strength: 1.0
+
+  # ── 公共组件 ──────────────────────────────────────────────────────────
+  vae: "wan_2.1_vae.safetensors"
+  t5_encoder: "umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+  t5_dtype: "fp8_e4m3fn"
+
+  # ── 推理默认值（4-step LoRA 用 4 步，CFG 低） ──────────────────────
+  num_frames: 81
+  fps: 16
+  default_steps: 4
+  default_cfg: 1.0
+  scheduler: "unipc"
+
+  valid_sizes:
+    - "480*832"
+    - "832*480"
+    - "480*480"
+    - "720*480"
+    - "1280*720"
+
+diffusers:
+  # HF model ID — 仅用于下载 config/tokenizer（无权重，KB 级，一次性）
+  model_high_id: "Wan-Video/Wan2.2-I2V-14B-720P"
+  model_low_id:  "Wan-Video/Wan2.2-I2V-14B-480P"
+  config_cache_dir: "F:/picfi/models/hf_configs"  # 只存 config，极小
+
+  # 本地权重文件（直接使用 ComfyUI 已有文件，无需下载）
+  transformer_high: "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors"
+  transformer_low:  "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"
+  vae:              "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/vae/wan_2.1_vae.safetensors"
+  t5_encoder:       "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+
+  # lightx2v 4-step LoRA（本地）
+  lora_high: "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors"
+  lora_low:  "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors"
+  lora_strength: 1.0
+
+  # ── CLIP/SigLIP image encoder（clip_vision/）──────────────────────────────
+  image_encoder: "C:/Users/AIBOX/Desktop/GEN-ART/ComfyUI/models/clip_vision/sigclip_vision_patch14_384.safetensors"
+
+  torch_dtype: "bfloat16"
+  cpu_offload: true
+  num_frames: 81
+  fps: 16
+  default_steps: 4
+  default_cfg: 1.0
+
+image_defaults:
+  width: 512
+  height: 512
+  steps: 28
+  cfg_scale: 7.0
+  sampler: "DPM++ 2M Karras"

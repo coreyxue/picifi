@@ -1,0 +1,5 @@
+gradio>=4.20.0
+httpx>=0.26.0
+pillow>=10.0.0
+pyyaml>=6.0
+packaging>=23.0
